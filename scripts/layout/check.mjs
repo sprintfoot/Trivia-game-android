@@ -18,7 +18,7 @@ const SCREENS = [
   'title', 'setup', 'setup&party', 'banner&mix', 'solo-q&q=long', 'solo-q&q=face', 'solo-q&q=clues', 'solo-wager', 'solo-results',
   'party-q&q=long', 'party-q&q=face', 'party-q&q=clues', 'party-q&q=typed', 'party-q&q=short&local', 'party-q&q=clues&local',
   'party-reveal&q=short', 'scores', 'final', 'final&players=3', 'wager&local', 'lobby',
-  'ctl-lobby', 'ctl-question&q=long', 'ctl-reveal&q=short', 'ctl-wager', 'ctl-final',
+  'ctl-lobby', 'ctl-question&q=long', 'ctl-question&q=flag', 'ctl-question&q=face', 'ctl-question&q=clues', 'ctl-question&q=emoji', 'ctl-reveal&q=short', 'ctl-wager', 'ctl-final',
 ];
 // Things that must not cover each other or leave the screen.
 const KEYS = '.home-btn:not([hidden]), .hud-mid, .hud-score, .ss-team, .timer, .q-card, .q-text, .pic, .ans, .hint-btn, .tv-hint, .tv-local, .crowd-member, .foot .btn, .pod, .award, .board-row, .type-answers, .verdict, .r-title, .r-score, .r-stats, .wager-team, .wager-btn';

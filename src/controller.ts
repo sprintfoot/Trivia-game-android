@@ -12,8 +12,11 @@ import { saveSettings } from './settings';
 import { requestHome, setHome } from './ui/home';
 import { AVATARS, avatarSvg, randomAvatar } from './game/avatars';
 import { avatarHtml, react, wrongReaction } from './ui/avatarFx';
+import { pictureHtml, startReveal } from './ui/picture';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+/** Messages that put a new screen up on the phone. */
+const SCREEN_MSGS = new Set<HostMsg['t']>(['question', 'reveal', 'screen', 'wager', 'final', 'hold', 'bye']);
 
 export function joinForm(settings: Settings, presetCode = ''): Promise<{ code: string; name: string; avatar: string } | null> {
   let avatar = AVATARS.some((a) => a.id === settings.avatar) ? settings.avatar : randomAvatar();
@@ -81,6 +84,8 @@ export class Controller {
   /** Showing the "waiting for the host" screen. */
   private waiting = false;
   private statusEl: HTMLElement;
+  /** The picture being uncovered on this phone, if the question has one. */
+  private pic: { finish: () => void } | null = null;
 
   constructor(private readonly client: PartyClient) {
     this.statusEl = document.createElement('div');
@@ -106,6 +111,11 @@ export class Controller {
   }
 
   private handle(m: HostMsg): void {
+    // Any new screen replaces the question, so stop uncovering its picture.
+    if (this.pic && SCREEN_MSGS.has(m.t)) {
+      this.pic.finish();
+      this.pic = null;
+    }
     switch (m.t) {
       case 'welcome':
         this.playerId = m.playerId;
@@ -248,7 +258,8 @@ export class Controller {
            <span class="ctl-badge" style="--c:${team?.color ?? '#fff'}">${esc(team?.name ?? '')}</span>
            <span class="ctl-timer" data-timer></span>
          </div>
-         <div class="ctl-prompt">${esc(m.prompt)}${m.media === 'tune' ? '<span class="ctl-look">🎧 Listen to the TV, a tune is playing!</span>' : m.media === 'picture' ? '<span class="ctl-look">👀 Watch the TV, the picture is being uncovered!</span>' : ''}</div>
+         <div class="ctl-prompt">${esc(m.prompt)}${m.media === 'tune' ? '<span class="ctl-look">🎧 Listen to the TV, a tune is playing!</span>' : m.media === 'picture' && !m.picture ? '<span class="ctl-look">👀 Watch the TV, the picture is being uncovered!</span>' : ''}</div>
+         ${m.picture ? `<div class="ctl-pic">${pictureHtml(m.picture)}</div>` : ''}
          ${
            m.typed
              ? `<form class="ctl-type" autocomplete="off">
@@ -282,6 +293,7 @@ export class Controller {
     );
     haptics.tap();
     sound.whoosh();
+    if (m.picture) this.pic = startReveal(el, m.picture, m.durationMs, { quiet: true });
     el.querySelectorAll<HTMLButtonElement>('.ctl-ans').forEach((b) =>
       b.addEventListener('click', () => {
         const i = Number(b.dataset.i);

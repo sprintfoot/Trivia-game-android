@@ -1,5 +1,7 @@
 import type { Picture } from '../game/session';
-import { sound } from '../audio/sound';
+import { sound as realSound } from '../audio/sound';
+
+const QUIET = { tileFlip: () => {}, pop: (_n: number) => {} };
 import { TUNES, parseNotes } from '../data/tunes';
 
 const FLAG_URLS = import.meta.glob<string>('../assets/flags/*.svg', { eager: true, query: '?url', import: 'default' });
@@ -41,7 +43,9 @@ export function pictureHtml(p: Picture): string {
  * Starts uncovering the picture over the question's time. Returns finish(), which shows the whole
  * picture at once (used when the answer is revealed).
  */
-export function startReveal(root: HTMLElement, p: Picture, durationMs: number): { finish: () => void } {
+export function startReveal(root: HTMLElement, p: Picture, durationMs: number, opts: { quiet?: boolean } = {}): { finish: () => void } {
+  // On players' phones the TV makes the sounds, so the reveal there runs silently.
+  const sound = opts.quiet ? QUIET : realSound;
   const timers: number[] = [];
   const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
   // Leave the last part of the timer with the full picture showing.
@@ -185,13 +189,13 @@ function startTune(root: HTMLElement, id: string): { finish: () => void } {
   let timer = 0;
   let done = false;
 
-  sound.holdMusic(true);
+  realSound.holdMusic(true);
   const play = () => {
     if (done) return;
     const n = cuts[Math.min(stage, cuts.length - 1)];
     if (label) label.textContent = stage === 0 ? '🎧 Listen…' : stage === 1 ? '🎧 A little more…' : '🎧 The whole tune!';
     pic.classList.add('playing');
-    stop = sound.playMelody(notes.slice(0, n), tune.bpm, () => {
+    stop = realSound.playMelody(notes.slice(0, n), tune.bpm, () => {
       pic.classList.remove('playing');
       stage++;
       timer = window.setTimeout(play, 900);
@@ -206,7 +210,7 @@ function startTune(root: HTMLElement, id: string): { finish: () => void } {
       stop();
       pic.classList.remove('playing');
       if (label) label.textContent = `🎶 ${tune.title}`;
-      sound.holdMusic(false);
+      realSound.holdMusic(false);
     },
   };
 }

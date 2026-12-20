@@ -319,6 +319,7 @@ async function hostParty(config: GameConfig, opts: ui.PartyOptions): Promise<voi
           hintsLeft: p.teamId && session.teams.some((t) => t.id === p.teamId) && session.canUseHint(p.teamId) ? session.team(p.teamId).hintsLeft : 0,
           teamSize: p.teamId ? host.membersOf(p.teamId).length : 1,
           media: q.picture ? (q.picture.kind === 'tune' ? 'tune' : 'picture') : null,
+          picture: q.picture && q.picture.kind !== 'tune' ? q.picture : undefined,
           typed: isTyped(q),
           numeric: !!q.estimate,
         }));

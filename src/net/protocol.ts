@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import type { Picture } from '../game/session';
 
 /** Messages between the host (TV) and players' phones. Kept small and JSON-friendly. */
 
@@ -53,6 +54,8 @@ export type HostMsg =
       teamSize: number;
       /** The TV is showing a picture, or playing a tune, for this question. */
       media: 'picture' | 'tune' | null;
+      /** The picture itself, so phones can show it too (never sent for tunes, which only the TV plays). */
+      picture?: Picture;
       /** Fill in the blank: type the answer instead of picking one. */
       typed: boolean;
       /** Closest guess: the answer is a number. */

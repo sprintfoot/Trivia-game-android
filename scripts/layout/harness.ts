@@ -40,7 +40,9 @@ const pub: PublicTeam[] = teams.map((t, i) => ({
 function question(): LiveQuestion {
   const pick = (f: (q: (typeof BANK)[number]) => boolean) => BANK.find(f)!;
   const q =
-    qKind === 'face'
+    ['flag', 'emoji', 'zoom', 'shadow', 'pixel'].includes(qKind)
+      ? pick((q) => q.picture?.kind === qKind)
+      : qKind === 'face'
       ? pick((q) => q.picture?.kind === 'photo')
       : qKind === 'clues'
         ? pick((q) => q.picture?.kind === 'clues')
@@ -134,7 +136,7 @@ switch (screen) {
     c.handle({ t: 'welcome', playerId: 'p0', teamId: 't0', mode: 'players' });
     if (screen === 'ctl-lobby') c.handle({ t: 'lobby', mode: 'players', teams: pub, you: { playerId: 'p0', teamId: 't0' } });
     if (screen === 'ctl-question' || screen === 'ctl-reveal')
-      c.handle({ t: 'question', qid: 1, number: 28, total: 36, multiplier: 2, prompt: q.prompt, choices: q.choices, category: pc, durationMs: 600000, hidden: [], hintsLeft: 1, teamSize: 1, media: q.picture ? 'picture' : null, typed: !!q.accept });
+      c.handle({ t: 'question', qid: 1, number: 28, total: 36, multiplier: 2, prompt: q.prompt, choices: q.choices, category: pc, durationMs: q.picture ? 800 : 600000, hidden: [], hintsLeft: 1, teamSize: 1, media: q.picture ? 'picture' : null, picture: q.picture, typed: !!q.accept });
     if (screen === 'ctl-reveal')
       c.handle({ t: 'reveal', qid: 1, answer: q.answer, answerText: q.choices[q.answer], chosen: 1, correct: false, points: 0, rank: 4, teams: pub });
     if (screen === 'ctl-wager') c.handle({ t: 'wager', max: 22000, score: 22000, category: pc, durationMs: 600000 });
